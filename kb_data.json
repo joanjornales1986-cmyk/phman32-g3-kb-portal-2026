@@ -1,0 +1,434 @@
+[
+ {
+   "Issue Number": "KB1-Db-01-Joan",
+   "Categories": "Databases",
+   "Issue Description": "Failed to enable Termination (deletion) protection for an instance ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Unable to Click Check button to enable Termination (deletion) protection for an instance",
+   "Root Cause Analysis": "Termination protection can only be enabled in the following instance status:\n a. Running\n b. Pending\n c. Stoppping\n d. Stopped\n\nA terminated EC2 instance in the AWS EC2 dashboard cannot be directly restarted or recovered and that data on instance store volumes is permanently lost, even though the terminated instance may remain visible in the console for a short period before disappearing.",
+   "Resolution Procedures": "Use the AWS Management Console to verify the  EC2 instance state. \nIn the left navigation pane, choose Instances. Select the box next to the instance name. In the Details pane, look at Instance State.\n\nTermination is permanent, do the following workaround to recreate or restore a terminated instance to enable Termination protection:\n\n• Launch a new instance: Create a fresh EC2 instance from an Amazon Machine Image (AMI).\n• Restore from backups: Recreate the setup using existing EBS snapshots, custom AMIs, or AWS Backup recovery points.\n• Reattach surviving EBS volumes: If an EBS volume had DeleteOnTermination set to False, you can attach that volume to another instance to recover its data\n",
+   "Helpful Tools or Resources": "AWS Management Console:\n\nTo view instance status, choose Instances. In the Details pane, look at Instance State.\n\nTo start an instance, follow these steps:\n1) Choose the instance.\n2) Choose Instance state > Start instance.\n3) Wait until the Instance State is Running.\n\nAdditional Resources:\n\nTermination protection for an Instance",
+   "Comments": "You can delete your instance when you no longer need it. This is referred to as terminating your instance. You cannot connect to or restart an instance after it has been terminated.\n\nSet Termination protection to Enable to prevent accidental instance termination."
+},
+ {
+   "Issue Number": "KB2-N-01-Jo-an",
+   "Categories": "Networking",
+   "Issue Description": "Unable to access public IP of a working web server ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "An error occurs when accessing the instance's Public IPv4 address from a web browser: (ERR_CONNECTION_TIMED_OUT)\n\nNo security group rules found.",
+   "Root Cause Analysis": "Access to the web server is currently unavailable because the security group is not permitting inbound traffic on port 80, which is used for HTTP web requests. ",
+   "Resolution Procedures": "Configure Security Group Inbound rule to allow HTTP web traffic on port 80.\n\nKeep the browser tab open, but return to the EC2 Management Console tab.\n1. In the left navigation pane, select Security Groups located under Network & Security.\n2. Select Web Server security group.\n3. Select the Inbound rules tab.\n4. Select Edit inbound rules then select Add rule and configure the rule with the following settings:\n   • Type: HTTP\n   • Source: Anywhere-IPv4\n   • Select Save rules\n5. Return to the web server tab that you previously opened and refresh the page.\n",
+   "Helpful Tools or Resources": "EC2 Management Console tab:\n\n• Select the instance by checking the box and select the Details tab.\n• Copy the Public IPv4 address of your instance to your clipboard.      \n• Open a new tab in your web browser, paste the IP address you just copied, then press Enter.\n\n\nAdditional Resources:\nSecurity Groups",
+   "Comments": "This is a demonstration of using a security group as a firewall to restrict the network traffic that is allowed in and out of an instance - demonstrating how a working web server is still unreachable without the proper firewall rule."
+},
+ {
+   "Issue Number": "KB3-Db-02-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Visiting the instance's Public IPv4 address in web browser times out",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Instance State: Terminated\nUnable to copy Public IPv4 address ",
+   "Root Cause Analysis": "Terminating an instance is permanent and irreversible.\n\nAfter terminating an instance, you can no longer connect to it, and it can't be recovered because the Public IPV4 address is disassociated from it.",
+   "Resolution Procedures": "You can't connect to or start an instance after you've terminated it. However, you can launch new instances using the same AMI.\n\n• Launch a new instance: Create a fresh EC2 instance from an Amazon Machine Image (AMI).\n\nEC2 Management Console tab:\n• Select the instance by checking the box and select the Details tab.\n• Copy the Public IPv4 address of your instance to your clipboard.      \n• Open a new tab in your web browser, paste the IP address you just copied, then press Enter.",
+   "Helpful Tools or Resources": "\nAdditional Resources:\nHow instance termination works",
+   "Comments": "You can delete your instance when you no longer need it. This is referred to as terminating your instance. You cannot connect to or restart an instance after it has been terminated.\n\nTo prevent an instance from being accidentally terminated by someone, enable termination protection.\n\n"
+},
+ {
+   "Issue Number": "KB4-Db-03-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Instance launch failed",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Error Invalid BASE64 encoding of user data\nLaunch Initiation: Failed",
+   "Root Cause Analysis": "The Invalid BASE64 encoding of user data (Launch Initiation: Failed) error happens in Amazon EC2 when AWS attempts to decode the bootstrap script provided in the User data field and finds that it does not conform to valid Base64 formatting.\n\nEC2 requires all user data passed to its backend API to be Base64-encoded (a binary-to-text encoding scheme using only A–Z, a–z, 0–9, +, /, and = padding). When launching from the AWS Management Console, the console normally encodes plain-text scripts automatically—unless told not to, or unless malformed Base64 text is supplied.\n\nRoot Causes:\n• Console Checkbox Mismatch: In the EC2 Launch Wizard, the \"User data has already been base64 encoded\" option is checked while raw, unencoded script text (such as #!/bin/bash) is pasted into the box.\n\n• Corrupted Base64 String: A Base64-encoded string was pasted, but it contains invalid characters, accidental line breaks, missing = padding, or leading/trailing spaces.\n\n• Unencoded API / IaC Calls: When launching via AWS CLI, SDKs, CloudFormation, or Terraform launch templates, raw script text was passed directly to the UserData parameter instead of encoding it first.\n\n• Hidden Formatting Characters: Copying a script from a rich-text source (like a document or spreadsheet) introduced non-ASCII characters (such as curly quotes or non-breaking spaces) that break encoding.",
+   "Resolution Procedures": "Fix via AWS Management Console:\nOn the failed launch screen, (see issue Screenshot), click Edit instance config.\n\nScroll down to the Advanced details section and expand it.\n\nLocate the User data text box at the bottom:\n\nIf the script is plain text (e.g., starts with #!/bin/bash or <powershell>): Ensure \"User data has already been base64 encoded\" is unchecked.\n\nIf your script is already Base64-encoded: Ensure \"User data has already been base64 encoded\" is checked, and verify there are no extra spaces or newlines before or after the string.\n\nRe-paste your script through a plain-text editor (like Notepad or VS Code) if you suspect hidden characters, and confirm the total encoded size is under 16 KB.\n\nClick Launch instance.\n",
+   "Helpful Tools or Resources": "Specify user data when launching an instance with the Launch Wizard in the EC2 console. To specify user data on launch, follow the procedure for launching an instance. The User data field is located in the Advanced details section of the launch instance wizard. Enter the PowerShell script in the User data field, and then complete the instance launch procedure.\n\n\n\n\n\nAmazon EC2 - User Data and Shell Scripts",
+   "Comments": "When you launch an Amazon EC2 instance, you can pass user data to the instance that is used to perform automated configuration tasks, or to run scripts after the instance starts.\n\nOn Linux instances, you can pass two types of user data to Amazon EC2: shell scripts and cloud-init directives. You can also pass this data into the launch instance wizard as plain text, as a file (this is useful for launching instances with the command line tools), or as base64-encoded text (for API calls).\n\nOn Windows instances, the launch agents handle your user data scripts.\n\n"
+},
+ {
+   "Issue Number": "KB4-Db-04-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "EC2 Instance Connect failed to connect to an instance",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "EC2 Instance Connect Browser Terminal opens with error.",
+   "Root Cause Analysis": "Under Inbound rules, check whether Port 22 (SSH) is missing.\n\nThe security group attached to the Misconfigured Web Server instance lacked an inbound rule allowing SSH traffic on TCP port 22, preventing EC2 Instance Connect from reaching the instance.",
+   "Resolution Procedures": "Add an Inbound SSH Rule to the Security Group:\nEC2 Console - Security Groups.\nIn the Security tab, click the Security groups link attached to Misconfigured Web Server, select Inbound rules -> Edit inbound rules, and click Add rule. Set Type to SSH (Port 22), set Source to Anywhere-IPv4 (0.0.0.0/0) (or the AWS EC2 Instance Connect IP prefix list for your region), and click Save rules.\nVerification: The security group's Inbound rules list now displays an active rule for SSH on TCP port 22.\n\nReconnect to the Instance:EC2 Console - EC2 Instance Connect.\nReturn to Instances, select Misconfigured Web Server, click Connect, and click Connect on the EC2 Instance Connect tab.\nVerification: The browser terminal opens successfully and displays the [ec2-user@ip-... ~]$ command prompt.\n",
+   "Helpful Tools or Resources": "Connect using EC2 Instance Connect\n\nFollow the Set up EC2 Instance Connect  instructions in the EC2 User Guide.",
+   "Comments": "Edit the instance's attached security group and add an inbound rule allowing SSH (port 22) traffic so EC2 Instance Connect could establish a session."
+},
+ {
+   "Issue Number": "KB4-Db-05-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Opening the Web Server's Public IPv4 DNS name in the browser fails to load",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "The browser times out or displays a \"Site can't be reached\" / \"Connection refused\" error.\nHTTP (port 80) appears in the security group's inbound rules.",
+   "Root Cause Analysis": "\nVerify that the security group allowed inbound HTTP (port 80) traffic, connected to the instance via EC2 Instance Connect, and installed/started (and enabled) the httpd web server service (along with the web application files).\n1. Test the URL & Check Security Group Inbound Rules\n2. Select Web Server, click the Security tab at the bottom, and check Inbound rules. Confirm whether HTTP (TCP port 80) is listed.\n3. Check & Fix the Apache Web Server (httpd) Inside the Instance\nUpon checking, Apache web server (httpd) service is not installed/started (or lacks the web app files).",
+   "Resolution Procedures": "Check & Fix the Apache Web Server (httpd) Inside the Instance\n1.Connect to Misconfigured Web Server via EC2 Instance Connect \n2. Check if Apache (httpd) is installed and running:\nBash\nsudo systemctl status httpd\n\nVerification: Look at the Active: line—it will likely say inactive (dead) or Unit httpd.service could not be found.\n\n3. Depending on what status returned, run the matching fix:\no        If httpd is installed (inactive (dead)): Start it and enable it on boot:\nBash\nsudo systemctl start httpd\nsudo systemctl enable httpd\no        If httpd is NOT installed (could not be found): Install Apache and deploy the lab's web app files:\nBash\nsudo yum update -y\nsudo yum install -y httpd\nsudo systemctl start httpd\nsudo systemctl enable httpd\nwget https://aws-tc-largeobjects.s3.us-west-2.amazonaws.com/CUR-TF-100-RSJAWS-1-23732/171-lab-JAWS-create-ec2/s3/UserData.txt\ncat UserData.txt\n(If /var/www/html is empty, run the commands shown inside UserData.txt—or sudo bash UserData.txt—to extract the web application files into /var/www/html/.)\n\nVerification: Running sudo systemctl status httpd shows Active: active (running), and refreshing the instance's Public IPv4 DNS URL in your browser loads the web page.\n",
+   "Helpful Tools or Resources": "Connect using EC2 Instance Connect\n\nFollow the Set up EC2 Instance Connect  instructions in the EC2 User Guide.\n\nElastic Network Interfaces\n\nSecurity group rules references\n\nAmazon EC2 User Data",
+   "Comments": "Opening the Web Server's Public IPv4 DNS name in the browser fails for two common reasons:\n1. inbound HTTP (port 80) traffic was blocked by the instance's security group, and/or \n2. the Apache (httpd) web server service was not installed or started on the instance."
+},
+ {
+   "Issue Number": "KB4-Db-06-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Default root directory for Apache HTTP Server (httpd) \"It Works\" is shown as the default test page when opening the Instance's IP address ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Instance is Running with IPv4 and EC2 instance Connect log file shows Apache is installed properly",
+   "Root Cause Analysis": "Go back to your EC2 instance details tab and copy the Public IPv4 address.\nOpen a new browser tab and visit (making sure to use http:// rather than https://):\n\nYou have to type /projects.html manually because Apache is configured by default to only automatically load files named index.html when you visit the bare IP address (http://<YOUR-PUBLIC-IPV4-ADDRESS>/).",
+   "Resolution Procedures": "Manually type /projects.html manually:\n\nhttp://<YOUR-PUBLIC-IPV4-ADDRESS>/projects.html\n\nHow to avoid typing /projects.html manually:\n\nA. Rename projects.html to index.html (simplest):\nsudo mv /var/www/html/projects.html /var/www/html/index.html\nVerification: Refresh http://<YOUR-PUBLIC-IPV4-ADDRESS>/ in your browser—your projects page will load immediately without typing the filename\n\nB. Change Apache's DirectoryIndex setting (if you must keep the filename projects.html):\nEdit /etc/httpd/conf/httpd.conf (sudo nano /etc/httpd/conf/httpd.conf), find the DirectoryIndex line, and put projects.html first:\nDirectoryIndex projects.html index.html\n\nC. Then restart Apache \nsudo systemctl restart httpd\n",
+   "Helpful Tools or Resources": "Installing a web server on EC2 instance\n\n\n\n\nConnect to Your Linux Instance using EC2 Instance Connect",
+   "Comments": "Here is why that happens and how Apache handles URLs:\n\nDefault Directory Index (index.html): When yvisiting a bare URL without a file name, Apache looks inside /var/www/html for a default landing page defined by its DirectoryIndex setting (which defaults to index.html). If index.html isn't there, Apache falls back to showing the default \"It works!\" test page instead of guessing which other file to show.\n\nExplicit File Requests (projects.html): Because projects.html is not named index.html, Apache treats it as a specific sub-page. It won't serve it unless you explicitly specify the filename in the URL path—or unless another page (index.html) links to it."
+},
+ {
+   "Issue Number": "KB4-Db-07-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Unable to access public IP of a working web server ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running ./create-lamp-instance-v2.sh fails at RunInstances with An error occurred (InvalidAMIID.Malformed) when calling the RunInstances operation: Invalid id: \"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64\" (expecting \"ami-...\")",
+   "Root Cause Analysis": "When you run ./create-lamp-instance-v2.sh, Check how the Region and AMI ID are resolved and passed into aws ec2 run-instances:\n•        Inspect lines 16–29 to confirm the script captures the active Region where Cafe VPC lives rather than falling back to a hardcoded or wrong Region.\n•        Inspect lines 31–55 where the AMI ID is queried or assigned, and lines 154–168 where aws ec2 run-instances is called (make sure --region and the AMI variable match the target Region's valid Amazon Linux AMI, and check for stray characters or broken \\ line continuations).\n•        Save and quit vi with :wq, then re-run ./create-lamp-instance-v2.sh (entering Y when prompted to clean up prior resources).\n\n\n\n\n",
+   "Resolution Procedures": "Fix Line 54 with sed -n 2p (or --query)\nOpen the script in vi and jump to line 54:\nBash\nvi +54 create-lamp-instance-v2.sh\nChange sed -n 1p back to sed -n 2p (so it grabs the \"Value\" line containing ami-0... instead of the \"Name\" line), or replace line 54 with a clean --query so it doesn't depend on line order:\nBash\n--region $region --query 'Parameters[0].Value' --output text)\n\n4.        Run the script again using CLI:\nBash\n./create-lamp-instance-v2.sh\n(Enter Y when prompted to delete the existing security group)\n\nVerification: Line 54 outputs AMI ID: ami-... (starting with ami-), and aws ec2 run-instances launches the EC2 instance without InvalidAMIID.Malformed.\n\n",
+   "Helpful Tools or Resources": "",
+   "Comments": "The InvalidAMIID.Malformed error happens when aws ec2 run-instances receives a string that does not match the ami-xxxxxxxxxxxxxxxxx format—in your script (create-lamp-instance-v2.sh), sed -n 1p on line 54 captured the SSM parameter path (\"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64\") instead of the actual AMI ID value (\"ami-...\"). \n\nChanging sed -n 2p to sed -n 1p is the standard fix for this exact line in the lab script. "
+},
+ {
+   "Issue Number": "KB4-Db-08-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Unable to access public IP of a working web server ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running the script from CLI shows error: \nInvalidAMIID.NotFound",
+   "Root Cause Analysis": "When you run ./create-lamp-instance-v2.sh, Check how the Region and AMI ID are resolved and passed into aws ec2 run-instances:\n•        Inspect lines 16–29 to confirm the script captures the active Region where Cafe VPC lives rather than falling back to a hardcoded or wrong Region.\n•        Inspect lines 31–55 where the AMI ID is queried or assigned, and lines 154–168 where aws ec2 run-instances is called (make sure --image-id $imageId and --region $region are both present and spelled properly.).\n•        Save and quit vi with :wq, \nthen re-run ./create-lamp-instance-v2.sh (entering Y when prompted to clean up prior resources).\nVerification: Both the AMI lookup command and aws ec2 run-instances use $region and valid syntax without stray characters.\n\nLook closely at line 54 in your screenshot:\nBash\n--region $region | grep ami- | cut -d '\"' -f4 | sed -n 2p)\n\n",
+   "Resolution Procedures": "To edit in vi, move the cursor to the mistake, press i to enter Insert mode, make the fix, and press Esc when done.\n\nIf AMI ID: printed on line 55 still doesn't look like a clean ami- ID (for example ami-0123456789abcdef0), test the command directly in the shell without sed to see what grep ami- outputs:\nBash\naws ssm get-parameters \\\n  --names '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64' \\\n  --region us-east-1 | grep ami-\n(Replace us-east-1 with your lab Region if different.) \n\nRun the script again using CLI:\nBash\n./create-lamp-instance-v2.sh\n(Enter Y if prompted to delete existing resources.)\n\nVerification: aws ec2 run-instances returns JSON instance details without InvalidAMIID.NotFound, and the script prints a public IPv4 address for the new instance.\n\n",
+   "Helpful Tools or Resources": "Installing a web server on EC2 instance\n\n\n\n\nConnect to Your Linux Instance using EC2 Instance Connect",
+   "Comments": "\nChanging sed -n 2p to sed -n 1p is the standard fix for this exact line in the lab script.\n\nsed -n 2p prints the 2nd matching line instead of the 1st (sed -n 1p). When aws ssm get-parameters returns the parameter JSON, the first line containing ami- is the \"Value\" (the actual AMI ID), and the second match is often the \"ARN\" (which isn't a bare ami-... ID, or ends up grabbing the wrong line/value), causing InvalidAMIID.NotFound.  "
+},
+ {
+   "Issue Number": "KB4-Db-09-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Unable to access public IP of a working web server ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running the script from CLI shows error: \nUnauthorizedOperation",
+   "Root Cause Analysis": "This error happens because create-lamp-instance-v2.sh loops through multiple AWS regions to check for VPCs (ec2:DescribeVpcs), and your lab sandbox account has a Service Control Policy (SCP) that explicitly denies actions in unauthorized regions.\n\n",
+   "Resolution Procedures": "Why You Can Ignore UnauthorizedOperation Messsages:\n\nThe UnauthorizedOperation messages are harmless: As the script scans regions you aren't allowed to use, AWS blocks those checks. Once the loop hits your allowed region (us-west-2), it succeeds and prints your lab values: \n  \nVPC: vpc-0f4788f7c631c19b6\nRegion: us-west-2\nSubnet Id: subnet-0a1d7190b898aaae8\nKey: vockey\nAMI ID: ami-09f6e62a9fe578f92\n\nWhat Actually Failed:\nThe real reason the script stopped is a syntax error at line 85.",
+   "Helpful Tools or Resources": "",
+   "Comments": ""
+},
+ {
+   "Issue Number": "KB4-Db-10-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Unable to access public IP of a working web server ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running the script from CLI shows error: \nsyntax error at line 85",
+   "Root Cause Analysis": "At the bottom of the script output, bash reports:\n\n./create-lamp-instance-v2.sh: line 85: syntax error near unexpected token `done'\n\nThis means that an if block (missing fi), a while/for loop, or an unclosed quote (\" or ') right before line 85 wasn't closed properly, causing bash to hit done unexpectedly.",
+   "Resolution Procedures": "Inspect lines 65–85 of the script:\n\nBash\nnl -ba create-lamp-instance-v2.sh | sed -n '65,86p'\nVerification: You should see the numbered lines leading up to done on line 85.\n\nClose the open block or quote in vim:\nOpen the file directly at line 85:\n\nBash\nvim +85 create-lamp-instance-v2.sh\n\nLook just above done for:\nA missing fi before done (common if an if [ ... ]; then block inside a loop wasn't closed).\nA missing closing quote (\" or ') or backslash (\\) at the end of a multi-line AWS CLI command.\nSave and exit (:wq).\n\nRun the script again:\n\nBash\n./create-lamp-instance-v2.sh\n\nVerification: The UnauthorizedOperation warnings will still scroll past (which is normal), followed by your us-west-2 resource IDs and the EC2 instance creation output without the line 85 syntax error.",
+   "Helpful Tools or Resources": "",
+   "Comments": ""
+},
+ {
+   "Issue Number": "KB4-Db-11-Jo-an",
+   "Categories": "Databases",
+   "Issue Description": "Unable to access public IP of a LAMP instance ",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Getting error ERR_CONNECTION_TIMED_OUT when navigating the IPv4 of a new instance from a browser\nScanning (nmap) Port State Service from the CLI Host shows:\n22/tcp open ssh\n8080/tcp closed http-proxy\n\n",
+   "Root Cause Analysis": "Port 80/tcp is filtered (included in the 998 filtered ports) — it was not opened in the Security Group. Instead, in create-lamp-instance-v2.sh port 8080 (8080/tcp closed) is accidentaly authorized instead of port 80.\n\nBecause 8080/tcp shows closed (meaning traffic reaches the instance, and nothing is listening on 8080) while 80/tcp is filtered (blocked by the firewall), there is a need to fix the port number in the Security Group rule.",
+   "Resolution Procedures": "1. Inspect lines 124–152 of create-lamp-instance-v2.sh in CLI Host terminal:\n\nBash\nvi +124 create-lamp-instance-v2.sh\nLook for the aws ec2 authorize-security-group-ingress command that specifies --port 8080 and change 8080 to 80, then save (:wq).\n\n2. Run ./create-lamp-instance-v2.sh and enter Y when prompted to delete the old instance and security group so it recreates both with port 80 open.\n\n3. Verify with nmap and browser:\nA. Run nmap -Pn <lamp-public-ip> from the CLI Host to confirm 80/tcp now shows open\nB. Open http://<lamp-public-ip> (and http://<lamp-public-ip>/cafe once cloud-init finishes). \n(Note: Make sure you use the LAMP instance's public IP, not the IPv4 of CLI Host.)\nC. Run nmap against the New LAMP Public IP\nBash\nnmap -Pn <new-lamp-public-ip>\nVerification: The output lists both 22/tcp open ssh and 80/tcp open http (instead of 8080/tcp).\n\n4. Verify the Web Server and Café App from Browser\nA. Open a new browser tab and go to http://<new-lamp-public-ip>/ (using http://, not https://).\nVerification: The page displays \"Hello From Your Web Server!\".\nB. Give cloud-init ~1–2 minutes to finish installing PHP, MariaDB, and the Café web files, then navigate to http://<new-lamp-public-ip>/cafe.\nVerification: The Café home page loads, and placing test orders on the Menu page saves them to Order History.\n \n\n\n\n",
+   "Helpful Tools or Resources": "User Data and Shell Scripts\n\nhttps://docs.aws.amazon.com/cli/latest/userguide/cli-services-ec2-instances.html\n\nhttps://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Connect-using-EC2-Instance-Connect.html\n\n",
+   "Comments": "In the new LAMP instance terminal window, watch the user data execution log:\nBash\nsudo tail -f /var/log/cloud-init-output.log\n(If the script already finished before you connected, run sudo cat /var/log/cloud-init-output.log to read the full log from top to bottom.)\nPress Ctrl+C once you finish reviewing the log to exit tail.\n\nVerification: You see MariaDB and PHP package installations finish without errors, followed by the Café app extraction and \"Create Database script completed\".\n\n"
+},
+ {
+   "Issue Number": "KB- AI-3-Joan",
+   "Categories": "AI",
+   "Issue Description": "How to Create a Static Website using KIRO",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Create a Personal Portfolio",
+   "Root Cause Analysis": "Creating a static website using Kiro, the following are pre-requisites:\n1. Create a Kiro account: Visit https://kiro.dev/ and select Sign in → Sign up.\n2. Install Kiro IDE and Kiro CLI: Download and complete both installations.\n3. Folder Name : Portfolio\nInside the folder save:\nShort Personal Biography (bio.txt)\nProfile Photo (.jpg)\nGallery Images (5-10 images)\n\n",
+   "Resolution Procedures": "Go to KIRO Documentation site:\nhttps://kiro.dev/docs/getting-started/first-project/",
+   "Helpful Tools or Resources": "Kiro Documentation Site",
+   "Comments": "Only Static Website can be deployed on Github."
+},
+ {
+   "Issue Number": "KB- AI-4-Joan",
+   "Categories": "AI",
+   "Issue Description": "How to Deploy a Static Website from KIRO on Github",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Profile Website accessible via Public URL on client's browser",
+   "Root Cause Analysis": "When you build a website on your own computer, the files only exist on your local hard drive. Other people cannot open them over the internet because your personal computer is not configured to act as a public web server, and your local file paths (like C:/Users/YourName/index.html) only work on your machine.\n\nTo get a working URL, you must specifically enable GitHub Pages in your repository's settings, which tells GitHub to serve those files as a live webpage.",
+   "Resolution Procedures": "Follow the steps provided in this video:\n\nhttps://www.youtube.com/watch?v=M_x2r36WC4s\n",
+   "Helpful Tools or Resources": "GitHub\nKiro",
+   "Comments": "Deploying your files to GitHub solves three main problems:\n• 24/7 Server Availability: GitHub stores your files on dedicated, always-on servers so anyone can visit your site at any time, even when your personal computer is turned off.\n• Public URL & DNS Routing: GitHub assigns your project a public web address (like username.github.io/project-name) and handles the Domain Name System (DNS) routing so browsers know where to find your files.\n• HTTP/HTTPS Delivery: Web browsers expect websites to be served over secure web protocols (https://). GitHub automatically sets up a web server and an SSL certificate to deliver your HTML, CSS, and JavaScript files safely to visitors."
+},
+ {
+   "Issue Number": "KB4-Db-09-Jo-an",
+   "Categories": "AWS Architecture",
+   "Issue Description": "Amazon SNS Create Topic Name with red error",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Red error appears after entering a valid name showing \"The topic name must be maximum 256 characters long, including hyphens (-) and underscores (_).\"",
+   "Root Cause Analysis": "The name Primary-Website-Health is completely valid—it's only 21 characters long and only uses letters and hyphens.\n\nThe red error message you're seeing on the Amazon SNS Create topic form is a generic validation prompt showing the allowed character and length rules, rather than indicating that your specific text broke them. Sometimes the AWS Console triggers this validation message prematurely when a field is focused, blurred, or pasted into, even when the input passes the rules.",
+   "Resolution Procedures": "Quick Ways to Clear It:\n•        Click outside the input box (e.g., on an empty area of the form) or press Tab to re-trigger field validation.\n•        Select all, delete, and re-type Primary-Website-Health (make sure there are no accidental leading/trailing spaces or hidden characters).\n•        Click \"Create topic\" at the bottom of the page—if the input is truly valid, AWS will accept it and create the topic without issue.\n",
+   "Helpful Tools or Resources": "",
+   "Comments": "If the console still blocks submission after re-entering the name, try refreshing the page and filling it out again (occasionally the console's client-side state gets stuck). "
+},
+ {
+   "Issue Number": "KB4-Db-09-Jo-an",
+   "Categories": "AWS Architecture",
+   "Issue Description": "Unable to receive SNS Email notification after uploading file in S3 as trigger.\n\nSNS_TOPIC_ARN syntax error in lambda_function.py",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "\"Lambda function (WordCountFunction_Jo-an_PhMan32) deploys successfully without editor warnings, but fails at runtime due to a Python SyntaxError on line 31 where SNS_TOPIC_ARN was written with spaces (TopicArn=SNS TOPIC ARN) instead of underscores.\"",
+   "Root Cause Analysis": "There is a SyntaxError on line 31 inside the sns.publish() call:\n\nWhat is wrong: Line 31 reads TopicArn=SNS TOPIC ARN, with spaces instead of underscores (SNS_TOPIC_ARN).\n\nWhy it fails: Python variable names cannot contain spaces. Because line 8 defines the constant as SNS_TOPIC_ARN, passing SNS TOPIC ARN on line 31 causes a Python SyntaxError: invalid syntax when the Lambda function is invoked—preventing it from running and sending the SNS email notification.",
+   "Resolution Procedures": "1. Open the Lambda Code Editor: Navigate to WordCountFunction_Jo-an_PhMan32 in the AWS Lambda console and select the Code tab to open lambda_function.py.\n\n2. Fix the Variable Name on Line 31: Change TopicArn=SNS TOPIC ARN, to TopicArn=SNS_TOPIC_ARN, (replacing the spaces with underscores so it matches line 8).\n\n3. Deploy the Updated Code: Click the Deploy button in the left sidebar (or press Ctrl + Shift + U) and wait for the green banner confirming \"Successfully updated the function\" and \"Changes deployed\".\n\n4. Verify by Uploading a Test File: Upload a .txt file to your S3 trigger bucket (e.g., word-count-lab-jo-an-phman32), then check your subscribed email inbox for the \"Word Count Result\" notification.\n",
+   "Helpful Tools or Resources": "",
+   "Comments": "Deployment vs. Runtime Behavior: Clicking Deploy in the AWS Lambda console only saves and packages the code—it does not run Python's syntax parser or execute the handler. As a result, a typo like SNS TOPIC ARN (using spaces instead of underscores) still shows a green \"Successfully updated the function\" banner and only fails later when an S3 upload triggers the function.\n\nEditor & Linting Tip: Watch for subtle visual cues in the Lambda code editor (such as missing syntax highlighting or greyed-out/unrecognized identifiers) and run a quick Test event (Ctrl + Shift + I) right after deploying to catch SyntaxError or NameError issues immediately before testing end-to-end with S3.\n\nBest Practice: Store the SNS_TOPIC_ARN in Configuration > Environment variables (accessed via os.environ['SNS_TOPIC_ARN']) rather than hardcoding it in lambda_function.py, making it easier to update across environments without modifying code."
+},
+ {
+   "Issue Number": "",
+   "Categories": "AWS Architecture",
+   "Issue Description": "AWS SNS subscription not confirmed",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Able to receive AWS Notification - Subscription Confirmation",
+   "Root Cause Analysis": "The Subscription not confirmed error in Amazon Simple Notification Service (SNS) occurs when the confirmation token in the verification link is no longer valid.   \n\nRoot Causes\n1. Email Link Pre-fetching / Security Scanners (Most Common with Gmail/Corporate Email): Email providers or browser extensions automatically scan incoming URLs for malware by making a background request to the confirmation link before you click it. Because AWS SNS confirmation tokens are single-use, the scanner consumes the token, causing your subsequent manual click to fail.\n2. Duplicate or Re-created Subscriptions: If you clicked \"Request confirmation\" multiple times in the AWS console, or deleted and re-created the subscription, older confirmation links in your inbox are immediately invalidated.\n3. Token Expiration: AWS SNS confirmation links expire after 3 days (72 hours). Clicking the link after this window triggers an error.\n4. Lab Environment Reset (Vocareum / AWS Academy): Based on open browser tabs (Activity and Workbench - Vocareum), if your AWS lab session timed out or restarted while you were waiting for the email, the original SNS topic or temporary IAM context may have been terminated or regenerated.  ",
+   "Resolution Procedures": "",
+   "Helpful Tools or Resources": "In Gmail, messages inside a conversation thread are stacked chronologically from oldest at the top to newest at the bottom.\n\nHow to Check the Latest Message in This Thread\nLook at the bottom of the thread: The newest message is always at the bottom of the list. \nEx. In your screenshot, the bottom entry from AWS Notifications (no-reply@sns.amazonaws.com) at Tue, Dec 1, 4:15 PM is the latest message in the thread.\n\nExpand it if needed: The latest message is typically expanded by default, while earlier messages in the thread may be collapsed (like the 2 collapsed messages in the middle, or the earlier message from 7:37 AM). Click on any collapsed row to view its contents.\n\nScroll down for action links: For an Amazon SNS subscription confirmation email, scroll down inside the expanded latest message to find and click the Confirm subscription link before the confirmation token expires (tokens remain valid for 3 days).\n\n(Note: Gmail does not have a built-in setting to reverse thread order so that the newest message sits at the top, though third-party browser extensions can alter thread display order if you prefer top-to-bottom newest-first viewing.)",
+   "Comments": ""
+},
+ {
+   "Issue Number": "",
+   "Categories": "AWS Architecture",
+   "Issue Description": "\"red error\" (validation error) shown when creating or configuring an AWS Lambda function name",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Red validation alert: A red warning message appears below the input box stating: \"A function with the same name already exists in your account.\" \n\nNaming rules note: Below the alert, helper text specifies that the function name must be 1 to 64 characters, unique to the region, cannot contain spaces, and only allows letters (a-z, A-Z), numbers (0-9), hyphens (-), and underscores (_).",
+   "Root Cause Analysis": "\"Red validation error appears when entering a Lambda function name (salesAnalysisReportDataExtractor) that already exists in the account (current AWS Region).",
+   "Resolution Procedures": "To resolve the \"A function with the same name already exists in your account\" validation error in AWS Lambda, you can either use a unique name for the new function or locate and update the existing one.\n\nOption 1: Create the function with a unique name (Recommended)\n1.Modify the Function Name:\nAWS Lambda Console.In the Function name field under Basic information, append a unique suffix (such as a version number, date, or initials—for example, salesAnalysisReportDataExtractor-v2 or salesAnalysisReportDataExtractor-joan).Verification: The red error message disappears, and the input box border returns to its normal state.\n\n2.Verify Naming Constraints:Ensure the updated name is between 1 and 64 characters, contains no spaces, and uses only letters (a-z, A-Z), numbers (0-9), hyphens (-), and underscores (_).Verification: No validation warnings appear beneath the text field.\n\n3.Create the Function:Complete any remaining runtime or permission settings and click Create function at the bottom right.Verification: AWS redirects you to the newly created function's configuration dashboard with a green success banner at the top.\n\nOption 2: Check or reuse the existing functionIf you intended to edit or overwrite the existing salesAnalysisReportDataExtractor function rather than create a duplicate:\n1.Navigate to the Functions List:\nAWS Lambda Console.In the left navigation pane of the AWS Lambda console, select Functions.\nVerification: A searchable table of all Lambda functions in your current AWS Region is displayed.\n\n2.Locate the Existing Function:Type salesAnalysisReportDataExtractor into the filter bar and press Enter.Verification: The existing function appears in the search results list.\n\n3.Update or Delete the Function:Click the function name to update its code/configuration directly—or, if you want to recreate it from scratch, select the checkbox next to the function, click Actions in the top right, and choose Delete.\nVerification: If updated, deploying changes saves your new code; if deleted, the name becomes immediately available to use again in the Create function wizard.",
+   "Helpful Tools or Resources": "",
+   "Comments": "\nBest practices, region-specific behavior, or alternative deployment notes that add helpful context beyond the resolution steps:\n\nRegion Scope: AWS Lambda function names must be unique per AWS account within the same AWS Region (e.g., us-east-1). You can reuse the exact same function name in a different region without conflict.\n\nVersioning Alternative: If you are creating a new iteration of an existing function, consider using Lambda Versions or Aliases within the existing function rather than creating a separate function with -v2 in the name.\n\nLab / Shared Environment Note: In shared sandbox accounts or repeated lab exercises, leftover functions from earlier attempts commonly cause this error—always check the Functions list first if you didn't expect the name to be taken."
+},
+ {
+   "Issue Number": "",
+   "Categories": "AWS Architecture",
+   "Issue Description": "Error: Failed to connect to the database",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Error Details: Can't connect to MySQL server on 'arn:aws:ssm:us-west-2:050843018677:parameter/cafe/dbUrl' ",
+   "Root Cause Analysis": "Pasted the ARN of the parameter instead of its actual Value (the database IP address/hostname) into the test event JSON. \n\nThe error happens because the Lambda function is passing the SSM Parameter ARN string itself (arn:aws:ssm:...) directly as the MySQL hostname instead of resolving/fetching the actual database endpoint value stored inside AWS Systems Manager Parameter Store (or the environment variable was misconfigured with the ARN rather than the parameter value).",
+   "Resolution Procedures": "How to fix:\n1.       Get the actual parameter values from Systems Manager:\no        Go to AWS Systems Manager > Parameter Store.\no        Click on each parameter name (/cafe/dbUrl, /cafe/dbName, /cafe/dbUser, /cafe/dbPassword), scroll down to the Value field (not the ARN at the top), and copy the plain value (for example, dbUrl will be a private IP address like 10.0.1.xxx, dbName will be cafe_db, etc.).\n\n2.        Update your Lambda Test Event (SARDETestEvent):\no        Return to your salesAnalysisReportDataExtractor function in the Lambda console and open the Test tab.\no        Make sure SARDETestEvent is selected, and replace the ARNs in the Event JSON box with the actual Values you copied:\n\n3. Click Save, then click Test.",
+   "Helpful Tools or Resources": "",
+   "Comments": "If the parameter resolution is fixed and a timeout (2003 Can't connect) still occurs, verify that the Lambda function is attached to the same VPC/Subnets as the database and that the database's Security Group allows inbound MySQL traffic (TCP port 3306) from the Lambda function's security group."
+},
+ {
+   "Issue Number": "",
+   "Categories": "AWS Architecture",
+   "Issue Description": "Error message:\"Invalid endpoint: [https://sns..amazonaws.com](https://sns..amazonaws.com)\"",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "errorType:Value Error",
+   "Root Cause Analysis": "Notice the two dots (..) where the AWS region (us-west-2) should be. The Python code parses the region directly out of the topicARN environment variable (arn:aws:sns:us-west-2:<account-id>:salesAnalysisReportTopic), so this error happens when topicARN has a typo, missing characters, extra spaces, or contains something other than the full SNS Topic ARN.\n\nThe double dot in [https://sns..amazonaws.com](https://sns..amazonaws.com) means the AWS Region placeholder evaluated to an empty string (\"\") when initializing the SNS client. This commonly happens when an environment variable (such as AWS_REGION, AWS_DEFAULT_REGION, or a custom region variable) is unset, empty, or misspelled, or when a parsed ARN/configuration value fails to extract the region before calling \nboto3.client('sns', region_name=...)",
+   "Resolution Procedures": "How to fix:\n1.        Copy the exact SNS Topic ARN:\no        Open the Amazon SNS console > Topics > salesAnalysisReportTopic.\no        Copy the exact ARN from the Details section (it must match the format arn:aws:sns:us-west-2:050843018677:salesAnalysisReportTopic).\n\n2.        Update the topicARN Environment Variable in Lambda:\no        Return to your salesAnalysisReport function in the AWS Lambda console.\no        Go to Configuration > Environment variables > Edit.\no        Verify the Key is spelled topicARN (case-sensitive), paste the clean SNS Topic ARN into Value (making sure there are no leading or trailing spaces), and click Save.\n\n3.        Re-run the test:\no        Go back to the Test tab and click Test. You should now get \"statusCode\": 200 and receive the report email.\n",
+   "Helpful Tools or Resources": "",
+   "Comments": "If the region is dynamically extracted from an SNS Topic ARN (e.g., splitting arn:aws:sns:us-west-2:123456789012:topic-name by : at index [3]), verify that the Topic ARN environment variable is populated and correctly formatted so the split does not return an empty value."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Databases",
+   "Issue Description": " Creating an Amazon RDS MariaDB instance (CafeDBInstance) via AWS CLI fails with InvalidParameterCombination: Cannot find version 10.5.13 for mariadb because the specified MariaDB engine version is deprecated or unavailable.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "The AWS CLI command aws rds create-db-instance fails when attempting to provision a MariaDB database instance (CafeDBInstance) in us-west-2:   Error Message: An error occurred (InvalidParameterCombination) when calling the CreateDBInstance operation: Cannot find version 10.5.13 for mariadb",
+   "Root Cause Analysis": "What Happened: The command explicitly specifies --engine mariadb and --engine-version 10.5.13, which is no longer an available or supported MariaDB engine version in Amazon RDS for that region/instance class (db.t3.micro).\n\nDeprecated / Retired Engine Version: Amazon RDS periodically retires older minor database engine versions (such as MariaDB 10.5.13) as part of its lifecycle policy. Once a version is deprecated, AWS blocks new CreateDBInstance requests referencing that exact version string—even though older lab guides or scripts still hardcode it.\n\nStrict Version Validation in AWS CLI: Because the command explicitly passes --engine-version 10.5.13 rather than omitting the flag (which defaults to the latest supported engine version) or querying active versions first, the RDS API rejects the parameter combination with InvalidParameterCombination.\n\nInstance Class Compatibility: Older MariaDB 10.5 minor releases may also lack support for newer instance classes like db.t3.micro in the target region (us-west-2).",
+   "Resolution Procedures": "To resolve the InvalidParameterCombination: Cannot find version 10.5.13 for mariadb error when creating CafeDBInstance via the AWS CLI, check the currently supported MariaDB versions in us-west-2 and rerun aws rds create-db-instance with a valid version (or omit --engine-version so RDS uses the default supported version).\n\n1. Query Available MariaDB Engine Versions in us-west-2:\nRun the following AWS CLI command to list valid MariaDB engine versions currently available in your region:\n\nBash\naws rds describe-db-engine-versions \\\n  --engine mariadb \\\n  --region us-west-2 \\\n  --query \"DBEngineVersions[].EngineVersion\" \\\n  --output table\nVerification: The terminal outputs a table of supported MariaDB version numbers (for example, 10.11.x or 10.6.x).\n\n2. Verify Compatibility with db.t3.micro (Optional):\nConfirm that your chosen version supports the db.t3.micro instance class in us-west-2:\n\nBash\naws rds describe-orderable-db-instance-options \\\n  --engine mariadb \\\n  --engine-version <SUPPORTED_VERSION> \\\n  --db-instance-class db.t3.micro \\\n  --region us-west-2 \\\n  --query \"OrderableDBInstanceOptions[].DBInstanceClass\"\nVerification: The output returns [\"db.t3.micro\"] instead of an empty list [].\n\n3. Re-run create-db-instance with a Supported Version (or Default):\nReplace 10.5.13 with one of the supported versions from Step 1—or remove the --engine-version line entirely so AWS RDS automatically selects the default supported MariaDB version:\n\nBash\naws rds create-db-instance \\\n  --db-instance-identifier CafeDBInstance \\\n  --engine mariadb \\\n  --db-instance-class db.t3.micro \\\n  --allocated-storage 20 \\\n  --availability-zone us-west-2a \\\n  --db-subnet-group-name \"CafeDB Subnet Group\" \\\n  --vpc-security-group-ids sg-0194bb8857e579184 \\\n  --no-publicly-accessible \\\n  --master-username root \\\n  --master-user-password 'Re:Start!9'\nVerification: The CLI returns a JSON block showing \"DBInstanceIdentifier\": \"CafeDBInstance\" with \"DBInstanceStatus\": \"creating\" (and no InvalidParameterCombination error).\n\n4. Confirm Instance Availability:\nCheck the instance status until it finishes provisioning:\n\nBash\naws rds describe-db-instances \\\n  --db-instance-identifier CafeDBInstance \\\n  --query \"DBInstances[0].{Status:DBInstanceStatus,EngineVersion:EngineVersion,Endpoint:Endpoint.Address}\" \\\n  --output table\nVerification: Once \"Status\" changes from creating to available, the \"Endpoint\" column displays the RDS hostname needed to connect your application.",
+   "Helpful Tools or Resources": "",
+   "Comments": "Why Older Lab Commands Fail: AWS regularly deprecates older MariaDB minor versions (such as 10.5.13) in Amazon RDS. Hardcoding a retired --engine-version in CLI scripts or older lab instructions triggers InvalidParameterCombination even when all network and security parameters are valid.\n\nBest Practice for Automation: Omit --engine-version in aws rds create-db-instance when an exact minor release isn't required so RDS defaults to the latest supported version in that region—or query aws rds describe-db-engine-versions dynamically before provisioning.\n\nInstance Class Check: Newer MariaDB major/minor versions may require specific instance families (e.g., db.t3.micro or db.t4g.micro), so verify compatibility with describe-orderable-db-instance-options if switching engine versions."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Databases",
+   "Issue Description": "Importing the SQL backup (cafedb-backup.sql) into the Amazon RDS instance fails with ERROR 3159 (08004): Connections using insecure transport are prohibited while --require_secure_transport=ON because the MySQL client attempted an unencrypted connection to a database enforcing SSL/TLS.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running the MySQL import command (mysql -u root -p -h <RDS-ENDPOINT> < cafedb-backup.sql) immediately fails and rejects the connection before importing any tables or records.\n\nThe terminal displays: ERROR 3159 (08004): Connections using insecure transport are prohibited while --require_secure_transport=ON.\n\nAttempting to connect interactively via the mysql CLI client without SSL/TLS flags results in the same ERROR 3159 rejection.",
+   "Root Cause Analysis": "The ERROR 3159 (08004): Connections using insecure transport are prohibited while --require_secure_transport=ON error occurs because the Amazon RDS database enforces SSL/TLS encryption for all client connections, while the mysql CLI client attempted to connect over a plain-text (unencrypted) TCP session.\n\nServer-Side SSL/TLS Enforcement (require_secure_transport=ON): The Amazon RDS instance (CafeDBInstance) uses a parameter group where require_secure_transport is enabled (ON), which is the default security configuration for modern RDS MySQL and MariaDB versions. When active, the database server rejects any connection that does not negotiate a TLS/SSL handshake.\n\nClient Connection Without SSL/TLS Flags: The mysql CLI command (mysql -u root -p -h <RDS-ENDPOINT> < cafedb-backup.sql) was executed without specifying SSL parameters (such as --ssl-mode=REQUIRED or pointing --ssl-ca to the AWS RDS certificate bundle). Depending on the MySQL/MariaDB client version installed on the EC2 instance, the client defaulted to an unencrypted connection, causing RDS to immediately terminate the session with ERROR 3159 (08004).",
+   "Resolution Procedures": "To resolve ERROR 3159 (08004): Connections using insecure transport are prohibited while --require_secure_transport=ON when importing cafedb-backup.sql into Amazon RDS, download the AWS RDS SSL/TLS certificate bundle and pass the SSL flags in your mysql import command.\n\nDownload the AWS RDS Root Certificate Bundle:\nOn the EC2 client instance, download the global RDS certificate bundle (or the us-west-2 regional bundle):\n\nBash\nwget https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem\nVerification: Run ls -l global-bundle.pem to confirm the file exists and is non-empty.\n\nRe-run the MySQL Import with SSL Enabled:\nInclude --ssl-ca=global-bundle.pem and --ssl-mode=VERIFY_CA (or --ssl if using a MariaDB client binary) when importing the SQL backup:\n\nBash\nmysql -u root -p \\\n  -h cafedbinstance.cwemgaeuepgm.us-west-2.rds.amazonaws.com \\\n  --ssl-ca=global-bundle.pem \\\n  --ssl-mode=VERIFY_CA < cafedb-backup.sql\n(Note: If your EC2 instance uses the MariaDB client package where --ssl-mode is unrecognized, use --ssl --ssl-ca=global-bundle.pem instead.)\nVerification: The prompt accepts your password and completes the import without ERROR 3159.\n\nVerify Imported Tables and Encrypted Connection:\nConnect interactively using the same SSL flags and check the database contents:\n\nBash\nmysql -u root -p \\\n  -h cafedbinstance.cwemgaeuepgm.us-west-2.rds.amazonaws.com \\\n  --ssl-ca=global-bundle.pem \\\n  --ssl-mode=VERIFY_CA \\\n  -e \"SHOW DATABASES; STATUS;\"\nVerification: The output lists the imported café database and shows SSL: Cipher in use is ... rather than Not in use.",
+   "Helpful Tools or Resources": "",
+   "Comments": "Default RDS Security Behavior: Amazon RDS enables require_secure_transport=ON by default on newer MySQL and MariaDB parameter groups to enforce encrypted TLS/SSL connections in transit and block unencrypted database traffic.\n\nClient Flag Differences: Depending on the CLI package installed on the EC2 host, MySQL clients use --ssl-mode=VERIFY_CA --ssl-ca=global-bundle.pem, while older MariaDB clients use --ssl --ssl-ca=global-bundle.pem (as --ssl-mode may not be recognized).\n\nBest Practice: Keep require_secure_transport=ON enabled rather than disabling it in the RDS parameter group, and ensure both CLI imports and application connection strings (such as PHP/Python connectors) reference the AWS RDS certificate bundle (global-bundle.pem)."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Databases",
+   "Issue Description": "Querying the order table in MariaDB (select * from order;) fails with ERROR 1064 (42000) because ORDER is a reserved SQL keyword in MariaDB and was not enclosed in backticks ( order )",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Running select * from order; inside the cafe_db database fails immediately without returning any table rows.\n\n\nMariaDB database fails with a SQL syntax error:\n\nERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'order' at line 1\n\nAny SQL query (SELECT, INSERT, UPDATE, DESCRIBE) referencing the order table without enclosing the table name in backticks triggers the same ERROR 1064 syntax rejection.",
+   "Root Cause Analysis": "The ERROR 1064 (42000) syntax error occurs because ORDER is a reserved SQL keyword in MariaDB and MySQL (used in ORDER BY clauses), and the table name order was referenced directly without escaping it.\n\nReserved SQL Keyword Conflict (ORDER): In MariaDB and MySQL, ORDER is a reserved keyword parsed as part of sorting syntax (ORDER BY). When the query select * from order; is executed without quoting, the SQL parser interprets order as an unexpected keyword rather than a table identifier.\n\nMissing Identifier Escaping (Backticks): Because the database schema named the table order, MariaDB requires reserved words used as table or column identifiers to be enclosed in backticks (`order`) so the parser treats the token as a literal object name rather than SQL syntax.",
+   "Resolution Procedures": "Enclose the Reserved Table Name in Backticks:\nIn the MariaDB/MySQL prompt (cafe_db), wrap order in backticks (`) so the SQL parser treats it as a table identifier rather than the ORDER keyword:\n\nSQL\nSELECT * FROM `order`;\nVerification: The query executes without ERROR 1064 and returns the rows from the order table.\n\nEscape order in All Subsequent Queries (Optional):\nWhenever running DESCRIBE, INSERT, UPDATE, DELETE, or JOIN statements referencing this table, continue wrapping `order` in backticks (or qualify it with the database name, e.g., SELECT * FROM cafe_db.`order`;).",
+   "Helpful Tools or Resources": "",
+   "Comments": "Reserved SQL Keywords: Avoid naming database tables or columns after SQL reserved words (such as order, group, select, or user). When querying an existing schema that already uses a reserved keyword, always enclose the identifier in backticks (`order`)—not single or double quotes, which MariaDB treats as string literals by default.\n\nSchema Design Best Practice: In future database schemas, use plural or descriptive table names (such as orders or cafe_orders) so queries run cleanly across SQL clients and application code without requiring backtick escaping."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Virtual Server",
+   "Issue Description": "Loading the Café Web Application's Order History page (orderHistory.php) fails with Connection failed: php_network_getaddresses: getaddrinfo for cafedbinstance.cwemgaeuepgm.us-west-2.rds.amazonaws.com failed: Name or service not known because the web server cannot resolve the Amazon RDS database hostname via DNS.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Navigating to the Café Web Application's Order History page (/cafe/orderHistory.php) loads the page header and navigation tabs (Home, Menu, Order History), but fails to display any order records.\n\nInstead of the order history table, the page displays the error message: Connection failed: php_network_getaddresses: getaddrinfo for cafedbinstance.cwemgaeuepgm.us-west-2.rds.amazonaws.com failed: Name or service not known.\n\nOther database-driven pages on the Café Web Application (such as placing a new order or loading dynamic menu items from RDS) also fail to connect to the database.",
+   "Root Cause Analysis": "The exact cause of the getaddrinfo ... .com failed: Name or service not known error is a trailing space or newline copied after .com in the /cafe/dbUrl parameter in AWS Systems Manager Parameter Store, which breaks PHP's DNS lookup.\n\nTrailing Whitespace in Parameter Store (/cafe/dbUrl): The Amazon RDS endpoint value saved in AWS Systems Manager Parameter Store (/cafe/dbUrl) contained a trailing space or newline character right after .com. When the Café Web Application read the endpoint and passed it to PHP's network/DNS resolver (getaddrinfo), the extra whitespace became part of the hostname (...amazonaws.com ), causing DNS resolution to fail with Name or service not known.",
+   "Resolution Procedures": "Open AWS Systems Manager Parameter Store:\nGo to AWS Systems Manager > Parameter Store (under My parameters) in the AWS Management Console and select /cafe/dbUrl.Verification: The parameter details view for /cafe/dbUrl opens.\n\nRemove Trailing Whitespace from the Endpoint Value:\nClick Edit, select all text inside the Value field (Ctrl+A), press Backspace to clear it completely, and enter or paste the RDS endpoint hostname with no leading or trailing spaces or newlines. Confirm the cursor sits directly after the final character (m in .com).Verification: No trailing space or newline exists at the end of the Value box.\n\nSave and Verify the Application:\nClick Save changes, then return to [http://54.200.57.171/cafe/orderHistory.php](http://54.200.57.171/cafe/orderHistory.php) and refresh the page (F5).Verification: The getaddrinfo ... failed: Name or service not known error disappears and order records from the RDS database load.",
+   "Helpful Tools or Resources": "",
+   "Comments": "Invisible Whitespace Trap: Trailing spaces or newline characters pasted into AWS Systems Manager Parameter Store (such as /cafe/dbUrl) are preserved literally. Even a single space after .com causes DNS resolution (getaddrinfo) to fail with Name or service not known.\n\nVerification Tip: In PHP getaddrinfo errors, check the spacing right before failed:—an extra gap after .com (e.g., .com failed:) is a telltale sign of trailing whitespace in the stored endpoint string.\n\nBest Practice: Always verify the cursor sits directly against the last character when pasting endpoints into Parameter Store, and sanitize configuration values in application code (e.g., using trim() in PHP) to prevent accidental whitespace issues."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Virtual Server",
+   "Issue Description": "Loading the Order History page in the Café web application fails with Connection failed: Connections using insecure transport are prohibited while --require_secure_transport=ON. because the database connection is attempting an unencrypted connection to a database instance that requires SSL/TLS transport.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Navigating to the Café web application's Order History section renders the header (Café), navigation bar (Home, Menu, Order History), and Order History heading, but fails to load any order rows.\n\nInstead of displaying order data, the page outputs Connection failed: Connections using insecure transport are prohibited while --require_secure_transport=ON..\n\nAny database connection from the PHP application to the MySQL/MariaDB server that does not negotiate TLS/SSL encryption is rejected because the server enforces require_secure_transport=ON",
+   "Root Cause Analysis": "The Connection failed: Connections using insecure transport are prohibited while --require_secure_transport=ON. error occurs because the target database server enforces encrypted TLS/SSL connections, while the Café web application's database connection does not supply or enable SSL/TLS encryption.\n\nTLS/SSL Enforcement on the Database Server: The database instance (such as Amazon RDS for MySQL/MariaDB) has require_secure_transport set to ON, meaning it rejects any client connection that attempts to communicate over an unencrypted (plain-text) channel.\n\nMissing SSL/TLS Configuration in the PHP Client Connection: When orderHistory.php (or its database connection logic) opens a connection to the database without configuring SSL/TLS options (such as specifying the CA certificate bundle or enabling client SSL flags/modes), the connection falls back to insecure transport and is blocked by the server.",
+   "Resolution Procedures": "Ensure the AWS RDS Root Certificate Bundle is Available on the Web Server:\nDownload the RDS certificate bundle on the EC2 instance hosting the Café web application (or place it in an accessible path such as /etc/ssl/certs/rds-global-bundle.pem or the application directory):\n\nBash\nsudo wget -O /etc/ssl/certs/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem\nVerification: Confirm the certificate file exists and is readable (ls -l /etc/ssl/certs/rds-global-bundle.pem).\n\nConfigure SSL/TLS in the PHP Database Connection Code:\nUpdate the Café web application's database connection logic (for example, in orderHistory.php or the shared database connection file) so it enables SSL/TLS and references the CA certificate bundle—using mysqli_ssl_set() with MYSQLI_CLIENT_SSL for mysqli, or PDO::MYSQL_ATTR_SSL_CA for PDO:\n\nPHP\n$mysqli = mysqli_init();\n$mysqli->ssl_set(NULL, NULL, '/etc/ssl/certs/rds-global-bundle.pem', NULL, NULL);\n$mysqli->real_connect(\n    $db_host,\n    $db_user,\n    $db_pass,\n    $db_name,\n    3306,\n    NULL,\n    MYSQLI_CLIENT_SSL\n);\nVerification: Save the updated PHP file(s) and restart or reload httpd if needed (sudo systemctl reload httpd).\n\nVerify the Order History Page in the Browser:\nRefresh the Café Order History page (orderHistory.php) in your browser.\nVerification: The Connections using insecure transport are prohibited while --require_secure_transport=ON. message no longer appears, and order records load from the database.",
+   "Helpful Tools or Resources": "",
+   "Comments": "Enforced Encryption in Transit: Amazon RDS sets require_secure_transport=ON by default on newer parameter groups to block unencrypted traffic, so disabling it in the parameter group is generally not recommended.\n\nPHP Client SSL Setup: Standard new mysqli(...) or new PDO(...) calls without SSL options may fail when TLS is required; explicitly enable SSL/TLS (such as mysqli_ssl_set() + MYSQLI_CLIENT_SSL or PDO::MYSQL_ATTR_SSL_CA) and point to the AWS RDS CA certificate bundle (global-bundle.pem).\n\nDeployment & Rotation Readiness: Store the CA certificate bundle path cleanly in application configuration or environment/parameter settings, and keep certificate bundles updated so connections remain resilient during RDS CA certificate rotations."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Databases",
+   "Issue Description": "Creating a custom Amazon RDS parameter group fails form validation on the Parameter group name field (cafedb-params) with The Parameter group name must start with a letter (A-Z and a-z), and contain only letters, numbers (0-9), and hyphens (-). due to an invalid/invisible character (such as a leading or trailing space) in the entered name.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Entering cafedb-params into the Parameter group name field on the Amazon RDS Create parameter group screen highlights the input box in red and blocks creation.\n\nBelow the input field, the console displays the validation error: The Parameter group name must start with a letter (A-Z and a-z), and contain only letters, numbers (0-9), and hyphens (-).\n\nThe custom parameter group cannot be saved or created until the naming validation check passes.",
+   "Root Cause Analysis": "Although cafedb-params visually appears to contain only valid letters and a hyphen, the AWS RDS console's client-side regular expression validator rejects the input when an invisible or disallowed character—most commonly a leading or trailing space (or non-printable character) accidentally copied along with the name—is present in the text field.\n\nHidden Whitespace or Disallowed Character in Input: When copying and pasting cafedb-params into the Parameter group name box, a leading space, trailing space, or non-printable character was included in the string.\n\nStrict RDS Naming Regex Enforcement: Amazon RDS enforces strict naming validation (^[a-zA-Z][a-zA-Z0-9-]*$, without trailing or consecutive hyphens) and does not automatically trim leading or trailing whitespace in the form field, causing the validator to flag the name as containing invalid characters.",
+   "Resolution Procedures": "Clear the Parameter Group Name Field Completely:\nClick inside the Parameter group name input box on the Amazon RDS Create parameter group page, press Ctrl+A (or Cmd+A on macOS) to select all characters including any hidden leading/trailing spaces, and press Backspace to clear the field.Verification: The text box is completely empty.\n\nRe-enter the Parameter Group Name Manually Without Spaces:\nType cafedb-params directly into the Parameter group name field (avoiding copy-paste with extra whitespace) and confirm the cursor sits immediately after the s with no space before c.Verification: The red validation error disappears and the input border returns to normal.\n\nCreate the Parameter Group:\nSelect the appropriate Parameter group family and Type, add a description, and click Create.\nVerification: The cafedb-params parameter group is created and appears in the RDS Parameter groups list.",
+   "Helpful Tools or Resources": "",
+   "Comments": "Hidden Copy-Paste Whitespace: Copying resource names directly from lab guides or documents often captures an invisible leading or trailing space, which the Amazon RDS console does not automatically strip out.\n\nStrict Naming Constraints: RDS parameter group names must begin with a letter, contain only alphanumeric characters and single hyphens, and cannot end with a hyphen.\n\nQuick Verification: If an otherwise valid name triggers a validation error, clear the field (Ctrl+A then Backspace) and type the name manually so no stray whitespace is included."
+},
+ {
+   "Issue Number": "",
+   "Categories": "Databases",
+   "Issue Description": "Creating a custom Amazon RDS parameter group (MariaDB, mariadb11.8) fails form submission with The Description field is required. because the mandatory Description input field was left empty.",
+   "Media": {
+      "Files": [
+         "",
+         ""
+      ]
+   },
+   "Symptoms": "Leaving the Description box empty while configuring a custom MariaDB (mariadb11.8) parameter group and clicking Create highlights the Description input field in red and blocks submission.\n\nBelow the Description field, the console displays the validation error: The Description field is required.\n\nThe custom parameter group is not created until a valid non-empty description is entered.",
+   "Root Cause Analysis": "Amazon RDS requires a non-empty description whenever a custom DB parameter group is created (both in the AWS Management Console and via the CreateDBParameterGroup API), so submitting the form with a blank Description box triggers client-side form validation.\n\nMandatory Description Requirement in Amazon RDS: Amazon RDS enforces a required description field for all custom parameter groups to identify their purpose in the Parameter groups dashboard and API metadata.\n\nEmpty Input Submitted on Form Creation: During parameter group creation (mariadb11.8), the Description text box was left blank (or contained only whitespace) when Create was clicked, causing the console's form validator to block creation with The Description field is required.",
+   "Resolution Procedures": "Enter a Valid Description:\nClick inside the Description input box on the Amazon RDS Create parameter group screen and type a brief, meaningful description of the parameter group's purpose (for example, Custom parameter group for Cafe MariaDB database).Verification: The red outline and The Description field is required. error message disappear immediately.\n\nConfirm Engine Type and Parameter Group Family:\nVerify that Engine type is set to MariaDB, Parameter group family is set to mariadb11.8, and the Parameter group name field contains no errors.Verification: All required fields on the form show normal borders with no red validation warnings.\n\nCreate the Custom Parameter Group:\nClick Create at the bottom right of the page.\nVerification: The custom parameter group is created and listed in the Amazon RDS Parameter groups dashboard",
+   "Helpful Tools or Resources": "",
+   "Comments": "Mandatory Field in RDS: Unlike optional tags or notes on some AWS resources, Amazon RDS strictly requires a non-empty Description when creating any custom parameter group.\n\nBest Practice: Include a clear summary of the intended workload or modified parameters (e.g., disabling require_secure_transport for lab testing on mariadb11.8) so the parameter group's purpose is immediately recognizable in the dashboard."
+}
+]

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group 3 Troubleshooting Knowledge Base</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Group 3 Cloud & IT Knowledge Base</h1>
+    <p>Searchable AWS, Linux, Networking & Database Troubleshooting Guide</p>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search errors, symptoms, commands, or issue numbers..." />
+      <select id="categoryFilter">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <p id="resultCount" class="result-count"></p>
+    <div id="kbContainer" class="kb-grid"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
